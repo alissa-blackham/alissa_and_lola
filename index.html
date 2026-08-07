@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alissa and Lola</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue:      #1e457e;   /* banner / accent */
+      --blue-deep: #16345f;
+      --ink:       #1a1a1a;
+      --ink-soft:  #4a4a4a;
+      --ink-mute:  #7a7a7a;
+      --rule:      #e0ddd6;
+      --paper:     #ffffff;
+      --paper-alt: #faf9f6;
+      --serif:     'Source Serif 4', Georgia, 'Times New Roman', serif;
+      --sans:      'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --wrap:      840px;
+    }
+
+    body {
+      font-family: var(--sans);
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ─── CREATOR BAR ─── */
+    #creatorBar {
+      background: var(--paper-alt);
+      border-bottom: 1px solid var(--rule);
+      color: var(--ink-soft);
+      padding: 9px 0;
+    }
+    .creator-inner {
+      max-width: var(--wrap); margin: 0 auto; padding: 0 32px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: .8rem; font-weight: 500;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      background: var(--paper);
+      border-bottom: 1px solid var(--rule);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .nav-inner {
+      max-width: var(--wrap); margin: 0 auto; padding: 0 32px;
+      height: 62px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo {
+      font-family: var(--serif);
+      font-size: 1.2rem; font-weight: 600;
+      color: var(--ink); cursor: pointer; letter-spacing: .01em;
+    }
+    .nav-right { display: flex; align-items: center; gap: 26px; }
+    .nav-link {
+      color: var(--ink-soft); font-size: .85rem; font-weight: 500;
+      cursor: pointer; text-decoration: none;
+      transition: color .12s;
+    }
+    .nav-link:hover { color: var(--blue); }
+
+    /* ─── BUTTONS ─── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 16px; border-radius: 3px;
+      font-size: .82rem; font-weight: 500;
+      cursor: pointer; border: 1px solid transparent; font-family: inherit;
+      transition: background .12s, color .12s, border-color .12s;
+    }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover { background: var(--blue-deep); }
+    .btn-outline { background: transparent; border-color: var(--rule); color: var(--ink-soft); }
+    .btn-outline:hover { border-color: var(--blue); color: var(--blue); }
+    .btn-white { background: var(--paper); border-color: var(--rule); color: var(--ink); }
+    .btn-white:hover { border-color: var(--blue); color: var(--blue); }
+    .btn-danger { background: #a4322b; color: #fff; }
+    .btn-danger:hover { background: #872822; }
+    .btn-sm { padding: 6px 13px; font-size: .78rem; }
+    .btn-ghost { background: none; border: none; font-family: inherit; font-weight: 500; cursor: pointer; }
+    .btn-ghost-light,
+    .btn-ghost-gray { color: var(--ink-mute); }
+    .btn-ghost-light:hover,
+    .btn-ghost-gray:hover { color: var(--ink); }
+
+    /* ─── MASTHEAD BANNER ─── */
+    .hero {
+      background: var(--blue);
+      color: #fff;
+      padding: 64px 0 68px;
+    }
+    .hero-inner { max-width: var(--wrap); margin: 0 auto; padding: 0 32px; }
+    .hero h1 {
+      font-family: var(--serif);
+      font-size: clamp(2.1rem, 5vw, 3.1rem);
+      font-weight: 600; letter-spacing: -.015em; line-height: 1.12;
+      margin-bottom: 14px;
+    }
+    .hero-sub {
+      font-size: 1rem; line-height: 1.6;
+      color: rgba(255,255,255,.72);
+      max-width: 46ch;
+    }
+
+    /* ─── SECTION RULE ─── */
+    .section-banner {
+      max-width: var(--wrap); margin: 0 auto;
+      padding: 40px 32px 0;
+    }
+    .section-banner-inner {
+      display: flex; align-items: baseline; gap: 14px;
+      border-bottom: 1px solid var(--ink);
+      padding-bottom: 8px;
+    }
+    .section-banner h2 {
+      font-size: .74rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .12em;
+      color: var(--ink); white-space: nowrap;
+    }
+    .sb-line { flex: 1; }
+    .sb-count {
+      font-size: .74rem; font-weight: 500;
+      color: var(--ink-mute); white-space: nowrap;
+    }
+
+    /* ─── MAIN ─── */
+    main {
+      max-width: var(--wrap); margin: 0 auto;
+      padding: 0 32px 72px; flex: 1; width: 100%;
+    }
+
+    /* ─── ARTICLE LIST ─── */
+    .card-list { display: flex; flex-direction: column; }
+
+    .article-card {
+      padding: 30px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .card-meta { display: flex; align-items: center; gap: 9px; margin-bottom: 9px; }
+    .card-date {
+      font-size: .74rem; font-weight: 500; color: var(--ink-mute);
+      letter-spacing: .01em;
+    }
+    .card-title {
+      font-family: var(--serif);
+      font-size: 1.45rem; font-weight: 600; color: var(--ink);
+      line-height: 1.3; margin-bottom: 8px;
+      cursor: pointer; transition: color .12s;
+    }
+    .card-title:hover { color: var(--blue); }
+
+    .card-excerpt {
+      font-family: var(--serif);
+      color: var(--ink-soft); font-size: 1.02rem; line-height: 1.65;
+      margin-bottom: 16px; max-width: 66ch;
+    }
+
+    .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .foot-left { display: flex; align-items: center; gap: 18px; }
+
+    /* ─── LIKES ─── */
+    .like-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: none; border: none; padding: 0;
+      font-family: inherit; font-size: .82rem; font-weight: 500;
+      color: var(--ink-mute); cursor: pointer;
+      transition: color .12s;
+    }
+    .like-btn:hover { color: #c2413a; }
+    .like-btn .heart {
+      font-size: .95rem; line-height: 1;
+      transition: transform .18s cubic-bezier(.34,1.4,.64,1);
+    }
+    .like-btn:hover .heart { transform: scale(1.12); }
+    .like-btn.liked { color: #c2413a; }
+    .like-btn.liked .heart { animation: pop .28s cubic-bezier(.34,1.4,.64,1); }
+    .like-btn[disabled] { opacity: .5; cursor: default; }
+    @keyframes pop { 0% { transform: scale(1); } 45% { transform: scale(1.35); } 100% { transform: scale(1); } }
+    @media (prefers-reduced-motion: reduce) {
+      .like-btn .heart, .like-btn.liked .heart { transition: none; animation: none; }
+    }
+
+    .read-btn {
+      background: none; border: none; padding: 0;
+      color: var(--blue); font-family: inherit;
+      font-size: .82rem; font-weight: 500; cursor: pointer;
+      border-bottom: 1px solid transparent; transition: border-color .12s;
+    }
+    .read-btn:hover { border-color: var(--blue); }
+
+    .del-btn {
+      background: none; border: none; color: var(--ink-mute);
+      font-size: .78rem; font-weight: 500; cursor: pointer;
+      font-family: inherit; transition: color .12s;
+    }
+    .del-btn:hover { color: #a4322b; }
+
+    /* ─── EMPTY ─── */
+    .empty { padding: 56px 0; color: var(--ink-mute); font-size: .95rem; }
+    .empty strong { font-weight: 500; color: var(--ink-mute); }
+    .empty.error { color: #a4322b; max-width: 60ch; line-height: 1.6; }
+
+    /* ─── TOAST ─── */
+    #toast {
+      position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(8px);
+      background: var(--ink); color: #fff;
+      padding: 11px 18px; border-radius: 3px;
+      font-size: .85rem; max-width: 90vw;
+      opacity: 0; pointer-events: none;
+      transition: opacity .16s, transform .16s;
+      z-index: 300;
+    }
+    #toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #toast.bad { background: #a4322b; }
+
+    /* ─── ARTICLE FULL VIEW ─── */
+    #articlePage { display: none; flex-direction: column; min-height: 100vh; flex: 1; }
+    #articlePage.visible { display: flex; }
+
+    .art-hero {
+      background: var(--blue);
+      color: #fff; padding: 40px 0 48px;
+    }
+    .art-hero-inner { max-width: var(--wrap); margin: 0 auto; padding: 0 32px; }
+    .art-back-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      color: rgba(255,255,255,.7); font-size: .82rem; font-weight: 500;
+      cursor: pointer; background: none; border: none; font-family: inherit;
+      padding: 0; margin-bottom: 26px; transition: color .12s;
+    }
+    .art-back-btn:hover { color: #fff; }
+    .art-full-title {
+      font-family: var(--serif);
+      font-size: clamp(1.7rem, 4vw, 2.5rem);
+      font-weight: 600; line-height: 1.2; letter-spacing: -.015em;
+      margin-bottom: 14px; max-width: 24ch;
+    }
+    .art-full-meta {
+      font-size: .78rem; font-weight: 500;
+      letter-spacing: .02em;
+      color: rgba(255,255,255,.7);
+    }
+
+    .art-content-wrap { background: var(--paper); flex: 1; }
+    .art-content-inner { max-width: 680px; margin: 0 auto; padding: 48px 32px 80px; }
+    .art-body {
+      font-family: var(--serif);
+      font-size: 1.14rem; line-height: 1.75; color: var(--ink-soft);
+      white-space: pre-wrap;
+    }
+    .art-body p + p { margin-top: 1.3em; }
+
+    /* ─── OVERLAYS / MODALS ─── */
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(26,26,26,.42);
+      z-index: 200; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .overlay { display: none; }
+    .overlay.on { display: flex; }
+
+    .modal {
+      background: var(--paper); border: 1px solid var(--rule); border-radius: 4px;
+      width: 100%; max-width: 460px; padding: 32px;
+      box-shadow: 0 12px 40px rgba(0,0,0,.14);
+    }
+    .modal.wide { max-width: 680px; }
+
+    .modal-title { font-family: var(--serif); font-size: 1.25rem; font-weight: 600; color: var(--ink); margin-bottom: 5px; }
+    .modal-sub   { font-size: .86rem; color: var(--ink-mute); margin-bottom: 26px; }
+
+    .field { margin-bottom: 18px; }
+    label  { display: block; font-size: .78rem; font-weight: 500; color: var(--ink-soft); margin-bottom: 6px; }
+    input[type=text], input[type=password], textarea {
+      width: 100%; padding: 10px 12px;
+      border: 1px solid var(--rule); border-radius: 3px;
+      font-size: .93rem; font-family: inherit; color: var(--ink);
+      background: var(--paper); outline: none;
+      transition: border-color .12s;
+    }
+    input:focus, textarea:focus { border-color: var(--blue); }
+    textarea { font-family: var(--serif); font-size: 1rem; line-height: 1.6; resize: vertical; min-height: 260px; }
+    .err { color: #a4322b; font-size: .8rem; margin-top: 5px; display: none; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      border-top: 1px solid var(--rule);
+      color: var(--ink-mute);
+      padding: 26px 32px; font-size: .8rem;
+      max-width: var(--wrap); margin: 0 auto; width: 100%;
+    }
+    footer span { color: var(--ink-soft); font-weight: 500; }
+    .footer-credit {
+      margin-top: 6px;
+      font-size: .76rem;
+      color: var(--ink-mute);
+      opacity: .8;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── CREATOR BAR (hidden by default) ── -->
+<div id="creatorBar" class="hidden">
+  <div class="creator-inner">
+    <span>Creator mode</span>
+    <div style="display:flex;gap:12px;align-items:center">
+      <button class="btn btn-white btn-sm" onclick="openEditor()">New post</button>
+      <button class="btn btn-ghost btn-ghost-light btn-sm" onclick="logout()">Log out</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="nav-inner">
+    <span class="logo" onclick="showHome()">Alissa and Lola</span>
+    <div class="nav-right">
+      <span class="nav-link" onclick="showHome()">Home</span>
+      <button class="btn btn-outline btn-sm" id="loginBtn" onclick="openLogin()">Creator Login</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ── MAIN WRAPPER ── -->
+
+<!-- HOME PAGE -->
+<div id="homePage">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-inner">
+      <h1>Alissa and Lola</h1>
+      <p class="hero-sub">this is placeholder text</p>
+    </div>
+  </div>
+
+  <!-- SECTION BANNER -->
+  <div class="section-banner" id="sectionBanner">
+    <div class="section-banner-inner">
+      <h2>Latest Posts</h2>
+      <div class="sb-line"></div>
+      <span class="sb-count" id="postCount">0 posts</span>
+    </div>
+  </div>
+
+  <!-- ARTICLE LIST -->
+  <main>
+    <div class="card-list" id="articleList"></div>
+  </main>
+
+  <footer>
+    <div><span>Alissa and Lola</span> — © 2025</div>
+    <div class="footer-credit">Website made by Alissa Blackham</div>
+  </footer>
+</div>
+
+<!-- ARTICLE PAGE -->
+<div id="articlePage">
+  <div class="art-hero">
+    <div class="art-hero-inner">
+      <button class="art-back-btn" onclick="showHome()">← Back to all posts</button>
+      <div class="art-full-title" id="artTitle"></div>
+      <div class="art-full-meta"  id="artMeta"></div>
+    </div>
+  </div>
+  <div class="art-content-wrap">
+    <div class="art-content-inner">
+      <div class="art-body" id="artBody"></div>
+    </div>
+  </div>
+  <footer>
+    <div><span>Alissa and Lola</span> — © 2025</div>
+    <div class="footer-credit">Website made by Alissa Blackham</div>
+  </footer>
+</div>
+
+<!-- ── LOGIN MODAL ── -->
+<div class="overlay" id="loginOverlay">
+  <div class="modal">
+    <div class="modal-title">Creator Login</div>
+    <div class="modal-sub">Enter your password to post and manage articles.</div>
+    <div class="field">
+      <label for="pwInput">Password</label>
+      <input type="password" id="pwInput" placeholder="Enter password…"
+             onkeydown="if(event.key==='Enter')doLogin()">
+      <div class="err" id="loginErr">Incorrect password. Please try again.</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-ghost-gray" onclick="closeLogin()">Cancel</button>
+      <button class="btn btn-primary" onclick="doLogin()">Log In</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── EDITOR MODAL ── -->
+<div class="overlay" id="editorOverlay">
+  <div class="modal wide">
+    <div class="modal-title">New Post</div>
+    <div class="modal-sub">Write and publish a new article to the blog.</div>
+    <div class="field">
+      <label for="ptitle">Title</label>
+      <input type="text" id="ptitle" placeholder="Give your post a title…">
+    </div>
+    <div class="field">
+      <label for="pbody">Content</label>
+      <textarea id="pbody" placeholder="Write your post here…"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-ghost-gray" onclick="closeEditor()">Cancel</button>
+      <button class="btn btn-primary" onclick="publishPost()">Publish</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── CONFIRM MODAL ── -->
+<div class="overlay" id="confirmOverlay">
+  <div class="modal">
+    <div class="modal-title">Delete post</div>
+    <div class="modal-sub" id="confirmMsg"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-ghost-gray" id="confirmNo">Cancel</button>
+      <button class="btn btn-danger" id="confirmYes">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── TOAST ── -->
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  /* ── CONFIG — fill these in after creating your Supabase project ── */
+  const SUPABASE_URL  = 'https://wesnpnvklusoygcrkyiv.supabase.co';
+  const SUPABASE_ANON = 'sb_publishable_OGXXpvemdRHqxTkXyT0A4w_NYKzm-Df';
+  const PASSWORD      = 'alissaandlola';
+
+  const SESSION_KEY = 'aal_creator';
+
+  let loggedIn  = sessionStorage.getItem(SESSION_KEY) === '1';
+  let posts     = [];
+  let loadError = null;
+
+  /* Reflect the current login state in the chrome (creator bar + login button). */
+  function applyLoginState() {
+    document.getElementById('creatorBar').classList.toggle('hidden', !loggedIn);
+    document.getElementById('loginBtn').style.display = loggedIn ? 'none' : '';
+  }
+
+  /* ── LIKES ──
+     Counts live in the posts.likes column. Which posts *this* browser has liked
+     is kept in localStorage — there are no user accounts, so it is a courtesy
+     toggle, not an enforced one-like-per-person. */
+  const LIKES_KEY = 'aal_liked';
+
+  let liked        = loadLiked();
+  let likesEnabled = true;   // flipped off if the likes column is missing
+  const likesInFlight = new Set();
+
+  function loadLiked() {
+    try { return new Set(JSON.parse(localStorage.getItem(LIKES_KEY)) || []); }
+    catch { return new Set(); }
+  }
+  function saveLiked() {
+    try { localStorage.setItem(LIKES_KEY, JSON.stringify([...liked])); }
+    catch { /* private mode — the toggle just won't persist */ }
+  }
+
+  function likeButton(p, safeId) {
+    if (!likesEnabled) return '';
+    const isLiked = liked.has(p.id);
+    const count   = p.likes || 0;
+    return `<button class="like-btn${isLiked ? ' liked' : ''}" data-like="${safeId}"
+              aria-pressed="${isLiked}"
+              aria-label="${isLiked ? 'Unlike' : 'Like'} this post (${count} ${count === 1 ? 'like' : 'likes'})"
+              ${likesInFlight.has(p.id) ? 'disabled' : ''}
+            ><span class="heart">${isLiked ? '♥' : '♡'}</span><span>${count}</span></button>`;
+  }
+
+  async function toggleLike(id) {
+    const post = posts.find(p => p.id === id);
+    if (!post || likesInFlight.has(id)) return;
+
+    const wasLiked = liked.has(id);
+    const before   = post.likes || 0;
+    const next     = Math.max(0, before + (wasLiked ? -1 : 1));
+    // Each renderList() replaces this button, so focus must be restored by hand.
+    const hadFocus = document.activeElement?.dataset?.like === id;
+
+    // Optimistic: paint immediately, reconcile with the server's value after.
+    wasLiked ? liked.delete(id) : liked.add(id);
+    post.likes = next;
+    likesInFlight.add(id);
+    saveLiked();
+    renderList();
+    if (hadFocus) refocusLike(id);
+
+    try {
+      const server = await patchLikes(id, next);
+      if (typeof server === 'number') post.likes = server;
+    } catch (e) {
+      wasLiked ? liked.add(id) : liked.delete(id);
+      post.likes = before;
+      saveLiked();
+      toast('Could not save your like: ' + e.message, true);
+    } finally {
+      likesInFlight.delete(id);
+      renderList();
+      if (hadFocus) refocusLike(id);
+    }
+  }
+
+  function refocusLike(id) {
+    document.querySelector(`[data-like="${CSS.escape(id)}"]`)?.focus();
+  }
+
+  /* Returns the stored count so the UI settles on the server's value. */
+  async function patchLikes(id, value) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/posts?id=eq.${encodeURIComponent(id)}`, {
+      method:  'PATCH',
+      headers: sbHeaders({ 'Prefer': 'return=representation' }),
+      body:    JSON.stringify({ likes: value })
+    });
+    if (!res.ok) throw new Error(await res.text());
+    const rows = await res.json();
+    // A row blocked by RLS is not an error to PostgREST — it reports 200 with an
+    // empty set. Without this, a like that never saved would look like it did.
+    if (!rows.length) throw new Error('the database rejected the update (no matching row).');
+    return rows[0].likes;
+  }
+
+  /* ── DIALOGS ──
+     In-page replacements for confirm()/alert(). Native dialogs are blocked in
+     some embedded browsers, where they return instantly and the action silently
+     no-ops. */
+  let toastTimer = null;
+  function toast(msg, isError = false) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.toggle('bad', isError);
+    el.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('on'), 3600);
+  }
+
+  function askConfirm(message) {
+    return new Promise(resolve => {
+      const overlay = document.getElementById('confirmOverlay');
+      const yes     = document.getElementById('confirmYes');
+      const no      = document.getElementById('confirmNo');
+      document.getElementById('confirmMsg').textContent = message;
+
+      function done(answer) {
+        overlay.classList.remove('on');
+        yes.removeEventListener('click', onYes);
+        no.removeEventListener('click', onNo);
+        overlay.removeEventListener('click', onBackdrop);
+        document.removeEventListener('keydown', onKey);
+        resolve(answer);
+      }
+      function onYes() { done(true); }
+      function onNo()  { done(false); }
+      function onBackdrop(e) { if (e.target === overlay) done(false); }
+      function onKey(e) { if (e.key === 'Escape') done(false); }
+
+      yes.addEventListener('click', onYes);
+      no.addEventListener('click', onNo);
+      overlay.addEventListener('click', onBackdrop);
+      document.addEventListener('keydown', onKey);
+
+      overlay.classList.add('on');
+      yes.focus();
+    });
+  }
+
+  /* ── SUPABASE HELPERS ── */
+  function sbHeaders(extra = {}) {
+    return {
+      'apikey':        SUPABASE_ANON,
+      'Authorization': 'Bearer ' + SUPABASE_ANON,
+      'Content-Type':  'application/json',
+      ...extra
+    };
+  }
+
+  async function loadPosts() {
+    setLoading(true);
+    try {
+      const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/posts?select=*&order=date.desc`,
+        { headers: sbHeaders() }
+      );
+      if (!res.ok) throw new Error(await res.text());
+      posts = await res.json();
+      loadError = null;
+
+      // Hide the hearts entirely rather than show a control that can't work.
+      if (posts.length && !('likes' in posts[0])) {
+        likesEnabled = false;
+        console.warn('Likes are hidden: the posts table has no "likes" column. Add it with:\n' +
+                     'alter table public.posts add column likes integer not null default 0;');
+      }
+    } catch (e) {
+      console.error('Failed to load posts:', e);
+      posts = [];
+      loadError = e.message === 'Failed to fetch'
+        ? 'Could not reach the server. If you opened this file directly from your computer, serve it over http:// instead — browsers block requests from file:// pages.'
+        : 'Could not load posts: ' + e.message;
+    }
+    setLoading(false);
+  }
+
+  async function savePost(post) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/posts`, {
+      method:  'POST',
+      headers: sbHeaders({ 'Prefer': 'return=minimal' }),
+      body:    JSON.stringify(post)
+    });
+    if (!res.ok) throw new Error(await res.text());
+  }
+
+  async function removePost(id) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/posts?id=eq.${encodeURIComponent(id)}`, {
+      method:  'DELETE',
+      headers: sbHeaders({ 'Prefer': 'return=representation' })
+    });
+    if (!res.ok) throw new Error(await res.text());
+    // Same trap as patchLikes: a delete blocked by RLS still returns success.
+    const rows = await res.json();
+    if (!rows.length) throw new Error('the database rejected the delete (no matching row).');
+  }
+
+  function setLoading(on) {
+    document.getElementById('articleList').innerHTML = on
+      ? `<div class="empty"><strong>Loading…</strong></div>`
+      : '';
+  }
+
+  /* ── VIEW SWITCHING ── */
+  async function showHome() {
+    document.getElementById('homePage').classList.remove('hidden');
+    document.getElementById('articlePage').classList.remove('visible');
+    document.getElementById('articlePage').style.display = 'none';
+    await loadPosts();
+    renderList();
+    window.scrollTo(0, 0);
+  }
+
+  function showArticle(id) {
+    const p = posts.find(x => x.id === id);
+    if (!p) return;
+
+    document.getElementById('artTitle').textContent = p.title;
+    document.getElementById('artMeta').textContent  = fmtDate(p.date);
+    document.getElementById('artBody').textContent  = p.body;
+
+    document.getElementById('homePage').classList.add('hidden');
+    document.getElementById('articlePage').style.display = 'flex';
+    document.getElementById('articlePage').classList.add('visible');
+    window.scrollTo(0, 0);
+  }
+
+  /* ── RENDER LIST ── */
+  function renderList() {
+    const list  = document.getElementById('articleList');
+    const count = document.getElementById('postCount');
+
+    count.textContent = loadError
+      ? ''
+      : posts.length === 1 ? '1 post' : `${posts.length} posts`;
+
+    if (loadError) {
+      list.innerHTML = `<div class="empty error">${escHtml(loadError)}</div>`;
+      return;
+    }
+
+    if (posts.length === 0) {
+      list.innerHTML = `<div class="empty">
+        <strong>No posts yet</strong>
+      </div>`;
+      return;
+    }
+
+    const sorted = [...posts].sort((a, b) => b.date - a.date);
+    list.innerHTML = sorted.map(p => {
+      const body    = p.body || '';
+      const excerpt = body.length > 200 ? body.slice(0, 200).trimEnd() + '…' : body;
+      const safeId  = escHtml(String(p.id));
+      return `
+        <article class="article-card">
+          <div class="card-meta">
+            <span class="card-date">${fmtDate(p.date)}</span>
+          </div>
+          <div class="card-title" data-id="${safeId}" role="link" tabindex="0">${escHtml(p.title)}</div>
+          <div class="card-excerpt">${escHtml(excerpt)}</div>
+          <div class="card-foot">
+            <div class="foot-left">
+              <button class="read-btn" data-id="${safeId}">Continue reading</button>
+              ${likeButton(p, safeId)}
+            </div>
+            ${loggedIn ? `<button class="del-btn" data-del="${safeId}">Delete</button>` : ''}
+          </div>
+        </article>`;
+    }).join('');
+  }
+
+  /* ── DELEGATED CLICKS on article list ── */
+  document.getElementById('articleList').addEventListener('click', function(e) {
+    const readEl = e.target.closest('[data-id]');
+    const delEl  = e.target.closest('[data-del]');
+    const likeEl = e.target.closest('[data-like]');
+    if (likeEl)      toggleLike(likeEl.dataset.like);
+    else if (delEl)  deletePost(delEl.dataset.del);
+    else if (readEl) showArticle(readEl.dataset.id);
+  });
+
+  /* Keyboard equivalent for the (non-button) post titles. */
+  document.getElementById('articleList').addEventListener('keydown', function(e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const readEl = e.target.closest('.card-title[data-id]');
+    if (!readEl) return;
+    e.preventDefault();
+    showArticle(readEl.dataset.id);
+  });
+
+  async function deletePost(id) {
+    const post = posts.find(p => p.id === id);
+    const ok = await askConfirm(
+      post ? `“${post.title}” will be permanently deleted. This cannot be undone.`
+           : 'This post will be permanently deleted. This cannot be undone.'
+    );
+    if (!ok) return;
+
+    try {
+      await removePost(id);
+      posts = posts.filter(p => p.id !== id);
+      if (liked.delete(id)) saveLiked();   // don't keep a like for a gone post
+      renderList();
+      toast('Post deleted.');
+    } catch (e) {
+      toast('Could not delete post: ' + e.message, true);
+    }
+  }
+
+  /* ── LOGIN ── */
+  function openLogin() {
+    document.getElementById('pwInput').value = '';
+    document.getElementById('loginErr').style.display = 'none';
+    document.getElementById('loginOverlay').classList.add('on');
+    setTimeout(() => document.getElementById('pwInput').focus(), 80);
+  }
+  function closeLogin() { document.getElementById('loginOverlay').classList.remove('on'); }
+  function doLogin() {
+    if (document.getElementById('pwInput').value === PASSWORD) {
+      loggedIn = true;
+      sessionStorage.setItem(SESSION_KEY, '1');
+      closeLogin();
+      applyLoginState();
+      renderList();
+    } else {
+      document.getElementById('loginErr').style.display = 'block';
+    }
+  }
+  function logout() {
+    loggedIn = false;
+    sessionStorage.removeItem(SESSION_KEY);
+    applyLoginState();
+    renderList();
+  }
+
+  /* ── EDITOR ── */
+  function openEditor() {
+    document.getElementById('ptitle').value = '';
+    document.getElementById('pbody').value  = '';
+    document.getElementById('editorOverlay').classList.add('on');
+    setTimeout(() => document.getElementById('ptitle').focus(), 80);
+  }
+  function closeEditor() { document.getElementById('editorOverlay').classList.remove('on'); }
+  async function publishPost() {
+    const title = document.getElementById('ptitle').value.trim();
+    const body  = document.getElementById('pbody').value.trim();
+    if (!title || !body) { toast('Please fill in both the title and content.', true); return; }
+
+    const post = {
+      id:    Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+      title, body,
+      date:  Date.now()
+    };
+    try {
+      await savePost(post);
+      posts.unshift(post);
+      closeEditor();
+      renderList();
+      toast('Post published.');
+    } catch (e) {
+      toast('Could not publish post: ' + e.message, true);
+    }
+  }
+
+  /* ── CLOSE OVERLAY ON BACKDROP CLICK ── */
+  ['loginOverlay', 'editorOverlay'].forEach(id => {
+    document.getElementById(id).addEventListener('click', function(e) {
+      if (e.target === this) this.classList.remove('on');
+    });
+  });
+
+  /* ── HELPERS ── */
+  /* Tolerates null/undefined — a single null column should not blank the list. */
+  function escHtml(s) {
+    return String(s ?? '')
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function fmtDate(ts) {
+    return new Date(ts).toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
+  }
+
+  /* ── INIT ── */
+  applyLoginState();
+  showHome();
+</script>
+</body>
+</html>
